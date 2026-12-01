@@ -1,0 +1,34 @@
+{
+  "case_id": "golden_fathers_pension_transfer_hi_en",
+  "title": "Father's Pension Bank Transfer Stuck at District Treasury Office",
+  "language": "hi",
+  "draft_language": "en",
+  "spoken_transcript": "Mere pitaji retired school teacher hain, unka naam Ramesh Sharma hai. Humne 14 August 2026 ko Lucknow District Treasury Office mein pension account SBI Gomti Nagar branch mein transfer karne ki application di thi. Clerk har hafte bolta hai agle hafte aana, par kyon roka hai kuch likhit nahi batate. Koi receipt number ya acknowledgment slip humein nahi mili.",
+  "follow_up_answers": {
+    "applicant_address": "House No. 42, Indira Nagar, Lucknow, Uttar Pradesh - 226016",
+    "bpl_status": false
+  },
+  "expected_facts": {
+    "applicant_name": "Ramesh Sharma",
+    "applicant_address": "House No. 42, Indira Nagar, Lucknow, Uttar Pradesh - 226016",
+    "bpl_status": false,
+    "department_or_office": "District Treasury Office",
+    "office_location": "Lucknow District Treasury Office",
+    "district_state": "Lucknow, Uttar Pradesh",
+    "application_date": "2026-08-14",
+    "acknowledgment_number": null,
+    "grievance_summary": "Application submitted on 14 August 2026 to transfer retired teacher's pension bank account to SBI Gomti Nagar branch has remained pending at Lucknow District Treasury Office without written communication.",
+    "subject_category": "pension_transfer",
+    "is_life_or_liberty": false,
+    "additional_details": {
+      "target_bank_branch": "SBI Gomti Nagar"
+    }
+  },
+  "expected_pio_tier": "state",
+  "forbidden_query_prefixes": [
+    "Why",
+    "why",
+    "Kyon",
+    "kyon"
+  ]
+}

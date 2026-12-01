@@ -13,11 +13,11 @@
 ---
 
 ## Phase 0 — Foundation & Shared Contracts *(All MVPs)*
-- [ ] **T0.1** Initialize `backend/pyproject.toml` (`uv`): `google-adk`, `google-genai`, `pydantic-ai`, `pydantic`, `pydantic-settings`, `fastapi`, `pytest`, `pytest-asyncio`, `pytest-cov`.
-- [ ] **T0.2** Configure `AgentSettings` (`.env.example`): `GEMINI_API_KEY`, `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_REGION=asia-south1`, `GEMINI_LIVE_MODEL`, `GEMINI_FLASH_MODEL` (AI Studio dev ↔ Vertex AI prod toggle).
-- [ ] **T0.3** Define shared Pydantic v2 schemas in `schemas/rti_state.py` (`SessionStage`, 7 `LanguageCode` values, state models).
-- [ ] **T0.4** Implement `prompts/loader.py` to load `*_persona.md` with template variables.
-- [ ] **T0.5** Set up `evals/conftest.py` (`unit`, `eval`, `live` markers; Pydantic AI `TestModel`/`FunctionModel` fixtures; ADK `AgentEvaluator` helper; golden *father's pension transfer* fixture).
+- [x] **T0.1** Initialize `backend/pyproject.toml` (`uv`): `google-adk`, `google-genai`, `pydantic-ai`, `pydantic`, `pydantic-settings`, `fastapi`, `pytest`, `pytest-asyncio`, `pytest-cov`.
+- [x] **T0.2** Configure `AgentSettings` (`.env.example`): `GEMINI_API_KEY`, `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_REGION=asia-south1`, `GEMINI_LIVE_MODEL`, `GEMINI_FLASH_MODEL` (AI Studio dev ↔ Vertex AI prod toggle).
+- [x] **T0.3** Define shared Pydantic v2 schemas in `schemas/rti_state.py` (`SessionStage`, 7 `LanguageCode` values, state models).
+- [x] **T0.4** Implement `prompts/loader.py` to load `*_persona.md` with template variables.
+- [x] **T0.5** Set up `evals/conftest.py` (`unit`, `eval`, `live` markers; Pydantic AI `TestModel`/`FunctionModel` fixtures; ADK `AgentEvaluator` helper; golden *father's pension transfer* fixture).
 
 ## Phase 1 — Root Orchestrator (`rti_orchestrator` · Google ADK + Gemini Live) *(Core Spine)*
 - [ ] **T1.1 — Persona (`orchestrator_persona.md`)**: Calm, empathetic *RTI Sahayak* speaking citizen's language; zero legalese; manages `Capture → Route → Draft → Confirm → File & Track`; always delegates structured work to specialist tools; discloses AI assistant role; never skips confirmation or fabricates facts.
