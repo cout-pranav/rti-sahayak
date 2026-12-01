@@ -15,11 +15,11 @@ docker/         { backend.Dockerfile, frontend.Dockerfile } + docker-compose.yml
 ---
 
 ## Phase 0 — Monorepo Skeleton & Dev Tooling *(Foundation)*
-- [ ] **A0.1** Create `backend/`, `frontend/`, `tests/`, `docker/`, and `.gitignore`.
-- [ ] **A0.2** Init `backend/pyproject.toml` (`uv`): `fastapi`, `uvicorn[standard]`, `pydantic`, `pydantic-settings`, `sqlalchemy[asyncio]`, `aiosqlite`, `alembic`, `pwdlib[argon2]`, `itsdangerous`, `httpx`, `pytest`, `pytest-asyncio`, `pytest-playwright`, `axe-playwright-python`.
-- [ ] **A0.3** Init `frontend/` (`bun`/`pnpm`): React 19, TypeScript, Vite, React Router v7, TanStack Query v5, Tailwind CSS, `shadcn/ui`.
-- [ ] **A0.4** Add `core/config.py`, `main.py` (CORS `allow_credentials=True`), and `GET /api/health`.
-- [ ] **A0.5** Configure Vite dev proxy (`/api`, `/ws` → `:8000`) + `docker-compose.yml` for same-origin dev cookies.
+- [x] **A0.1** Create `backend/`, `frontend/`, `tests/`, `docker/`, and `.gitignore`.
+- [x] **A0.2** Init `backend/pyproject.toml` (`uv`): `fastapi`, `uvicorn[standard]`, `pydantic`, `pydantic-settings`, `sqlalchemy[asyncio]`, `aiosqlite`, `alembic`, `pwdlib[argon2]`, `itsdangerous`, `httpx`, `pytest`, `pytest-asyncio`, `pytest-playwright`, `axe-playwright-python`.
+- [x] **A0.3** Init `frontend/` (`bun`/`pnpm`): React 19, TypeScript, Vite, React Router v7, TanStack Query v5, Tailwind CSS, `shadcn/ui`.
+- [x] **A0.4** Add `core/config.py`, `main.py` (CORS `allow_credentials=True`), and `GET /api/health`.
+- [x] **A0.5** Configure Vite dev proxy (`/api`, `/ws` → `:8000`) + `docker-compose.yml` for same-origin dev cookies.
 
 ## Phase 1 — Database, Migrations & Curated PIO FTS5 *(SQLite / Turso libSQL)*
 - [ ] **A1.1** Build async SQLAlchemy 2.0 engine (`core/db.py`) switching via `DATABASE_URL` between local `sqlite+aiosqlite` (WAL + FK pragmas) and **Turso `libSQL`**.
