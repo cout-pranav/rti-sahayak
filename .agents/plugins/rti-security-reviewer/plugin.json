@@ -1,0 +1,11 @@
+{
+  "name": "rti-security-reviewer",
+  "displayName": "RTI Security Reviewer",
+  "version": "1.0.0",
+  "description": "Security review subagent for auditing the Voice-First RTI Filing Assistant after each implemented MVP phase (MVP 1–MVP 5).",
+  "suggestedPrompts": [
+    "Run a security review for the completed MVP 1 implementation",
+    "Audit MVP 2 auth, CSRF, and admin PII masking",
+    "Review WeasyPrint PDF, webhooks, and Cloud Run security for the latest MVP"
+  ]
+}

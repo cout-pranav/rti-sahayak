@@ -26,6 +26,11 @@
 - **2-step MCP workflow**: Call `context7` → `resolve-library-id` once per library (unless a verified `/org/project` ID is already known in the session), then `context7` → `query-docs` scoped to one specific API/concept per call, passing `language` (`Python` / `TypeScript`) and pinned `version` from `pyproject.toml` / `package.json` when present.
 - **Scope & safety**: Skip only for pure stdlib/domain logic, trivial edits, or docs already fetched in the same session. Cap lookups at 3 calls per question, and never include secrets, API keys, or PII in queries.
 
+## Post-MVP Security Review Gate
+- After completing any MVP phase (`MVP 1`–`MVP 5`) where security-relevant application, agent, auth, API, storage, webhook, or deployment code has been implemented, invoke `security-reviewer-agent` (via `invoke_subagent`) scoped to that MVP phase before marking the phase complete or deploying.
+- Skip if the phase has not been implemented yet or only non-security docs/checklists changed.
+- Resolve all `Critical` and `High` findings before advancing to the next MVP phase.
+
 ## Workspace Document Map (Read Only What You Need)
 - [problem-statement.md.txt](./problem-statement.md.txt) — Original hackathon problem brief.
 - [project-scope.md](./project-scope.md) — Functional scope, 5-stage pipeline, RTI guardrails.
