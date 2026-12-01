@@ -1,0 +1,35 @@
+1. The Problem
+Filing a legally valid Right to Information (RTI) application in India. Everyday citizens struggle to frame legally compliant questions under Section 6(1) (avoiding vague or "why" queries that get rejected), identify the exact Public Information Officer (PIO) and department jurisdiction, and navigate clunky, English-heavy government portals.
+
+2. Who Has It, Where, and How Often
+
+Who: Everyday Indian citizens—homeowners, pensioners, farmers, students, and small business owners—who cannot afford the ₹500–₹2,000 fee charged by local agents or lawyers to draft an application.
+
+Where: Urban, semi-urban, and rural households across India, typically right after a frustrating visit to a municipal ward office, tehsil, or police station.
+
+How often: Episodic but acute—roughly 1 to 3 times a year per person during high-stakes delays like stuck land records, pending pensions, delayed passports, or unpaid wages.
+
+3. The Voice-First Product
+A conversational voice assistant (via mobile app, WhatsApp voice notes, or toll-free call) that turns a spoken grievance into a filed RTI.
+
+What people say: "I applied for my father's pension transfer at the district office four months ago and the clerk keeps stalling. I want to know what's happening." (Spoken in Hindi, Marathi, or any regional language).
+
+What it does, step by step:
+
+Capture: Listens to the user’s unstructured story in their native language and asks 2–3 voice follow-ups for dates or acknowledgment numbers.
+
+Route: Maps the issue and location to the exact Central or State department and designated PIO.
+
+Draft: Translates the colloquial complaint into formal, objective RTI questions in English or the official state language (e.g., asking for a daily progress report rather than "why is it delayed").
+
+Confirm: Reads the translated draft back to the user in their spoken language for approval.
+
+File & Track: Triggers a ₹10 UPI payment, submits the RTI online (or generates a ready-to-mail packet), and sends voice updates on the 30-day statutory deadline.
+
+4. Why Voice Comes First
+
+People think in stories, not legal forms: Citizens know what happened to them, not how to fill out intimidating bureaucratic text boxes. Speaking lets them explain naturally.
+
+Bridging the literacy and typing gap: Millions of Indians speak regional languages fluently but struggle to type formal regional scripts or draft official English prose on a phone keyboard.
+
+Replacing middlemen: Citizens currently pay human agents outside government offices specifically to translate their spoken problems into legal paperwork. A voice-first interface replicates that exact human interaction directly on their phone, making the RTI Act truly accessible.
