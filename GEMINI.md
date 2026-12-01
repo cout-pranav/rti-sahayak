@@ -18,7 +18,7 @@
 - **Agents & AI**:
   - **Google ADK**: Root orchestrator (`rti_orchestrator`), state transitions, bidirectional **Gemini Live API** voice streaming (used from **MVP 1** for dev/prototyping), deployed on Cloud Run (optional Vertex AI Agent Engine at MVP 5).
   - **Pydantic AI** (text-mode **Gemini Flash**): Typed specialist agents/tools (`FactExtractor`, `RTIDrafter`, `LegalLinter`, `PIORouter`, `ReplyTracker`, `AppealDrafter`), keeping heavy reasoning outside the Live audio context.
-- **Testing (100% Python `uv run pytest`)**: `pytest` + `pytest-asyncio` + `httpx` (backend/DB/auth/WS), Pydantic AI `TestModel` + ADK `AgentEvaluator` (agent evals), `pytest-playwright` + dev `/__test__/components/*` harness + `axe-playwright-python` (component, a11y & E2E).
+- **Testing (100% Python `uv run pytest`)**: `pytest` + `pytest-asyncio` + `httpx` (backend/DB/auth/WS), Pydantic AI `TestModel` + ADK `AgentEvaluator` (agent evals), `pytest-playwright` + dev `/__test__/components/*` harness + `axe-playwright-python` (component, a11y & E2E). Keep unit test, agent eval, and end-to-end test suites short (≤5 focused tests per test file/suite covering core happy paths and highest-risk legal/security/edge cases; avoid bloated or redundant test matrices).
 - **Deployment**: Docker + **Google Cloud Run** (`asia-south1`, `min-instances=0`, `timeout=900s`, WebSockets) + Secret Manager + Cloud Scheduler.
 
 ## Mandatory Documentation Lookup (Context7 MCP)
