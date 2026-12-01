@@ -28,3 +28,5 @@
 - [tech-stack.md](./tech-stack.md) — Stack choices, Gemini Live cost model, Python testing, MVP activation.
 - [implementation-plan-agent.md](./implementation-plan-agent.md) — Phased ADK + Pydantic AI tasks (`T0.1`–`T10.8`), personas & per-agent evals.
 - [implementation-plan-application.md](./implementation-plan-application.md) — Phased App tasks (`A0.1`–`A9.5`): DB, Auth, Backend, Frontend, Testing, Cloud Run.
+- [prompt-agent.md](./prompt-agent.md) — Ordered copy-paste prompt playbook for Agent tasks (`T0.1`–`T10.8`).
+- [prompt-application.md](./prompt-application.md) — Ordered copy-paste prompt playbook for Application tasks (`A0.1`–`A9.5`).
