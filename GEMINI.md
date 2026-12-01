@@ -21,6 +21,11 @@
 - **Testing (100% Python `uv run pytest`)**: `pytest` + `pytest-asyncio` + `httpx` (backend/DB/auth/WS), Pydantic AI `TestModel` + ADK `AgentEvaluator` (agent evals), `pytest-playwright` + dev `/__test__/components/*` harness + `axe-playwright-python` (component, a11y & E2E).
 - **Deployment**: Docker + **Google Cloud Run** (`asia-south1`, `min-instances=0`, `timeout=900s`, WebSockets) + Secret Manager + Cloud Scheduler.
 
+## Mandatory Documentation Lookup (Context7 MCP)
+- **Fetch current docs before implementing** any code, config, migration, schema, or test using an external library, framework, or SDK (`google-adk`, `google-genai`, `pydantic-ai`, `fastapi`, `sqlalchemy`, `alembic`, `pwdlib`, `weasyprint`, `react`, `react-router`, `@tanstack/react-query`, `tailwindcss`, `shadcn/ui`, `playwright`, etc.). Never guess imports, signatures, config keys, or deprecations from training data.
+- **2-step MCP workflow**: Call `context7` → `resolve-library-id` once per library (unless a verified `/org/project` ID is already known in the session), then `context7` → `query-docs` scoped to one specific API/concept per call, passing `language` (`Python` / `TypeScript`) and pinned `version` from `pyproject.toml` / `package.json` when present.
+- **Scope & safety**: Skip only for pure stdlib/domain logic, trivial edits, or docs already fetched in the same session. Cap lookups at 3 calls per question, and never include secrets, API keys, or PII in queries.
+
 ## Workspace Document Map (Read Only What You Need)
 - [problem-statement.md.txt](./problem-statement.md.txt) — Original hackathon problem brief.
 - [project-scope.md](./project-scope.md) — Functional scope, 5-stage pipeline, RTI guardrails.

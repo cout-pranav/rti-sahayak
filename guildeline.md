@@ -37,6 +37,7 @@ Every prompt in [prompt-agent.md](./prompt-agent.md) (`T0.1`–`T10.8`) and [pro
 3. **Prefer deterministic local checks first**: Run `uv run pytest -m "not live"` (`$0`) and `tsc --noEmit` instead of asking the agent to manually trace code paths.
 4. **Batch independent reads/edits**: When creating multiple small files in one task (e.g., `A0.1` or `T0.5`), let the agent create them in parallel in a single turn.
 5. **Avoid re-explaining context**: Refer to task IDs (`T2.3`, `A3.2`) and existing files instead of re-describing schemas.
+6. **Targeted Context7 pre-checks**: Before coding against external libraries, run single-concept `context7` `query-docs` calls (with pinned `version` and `language`) instead of broad multi-topic queries or trial-and-error debugging against stale APIs.
 
 ### 2.2 Runtime Token & Cost Savings (Production App)
 From [tech-stack.md](./tech-stack.md), a 3–4 minute multi-turn RTI call costs **~$0.04–$0.08/RTI** (~₹3.5–₹7) if guarded properly. Enforce these rules:
