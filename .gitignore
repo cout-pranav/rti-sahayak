@@ -37,3 +37,7 @@ frontend/dist/
 Thumbs.db
 .vscode/
 .idea/
+
+# Local Prompt Playbooks
+prompt-agent.md
+prompt-application.md

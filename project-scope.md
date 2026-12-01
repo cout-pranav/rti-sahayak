@@ -30,5 +30,6 @@
 - **Positioning**: AI citizen drafting/filing assistant (not legal representation or a government portal).
 - **Zero Hallucination**: Never fabricate dates, receipt numbers, officer names, or unverified PIO addresses; use explicit placeholders or `needs_verification` flags.
 - **Privacy (PII)**: Minimize retention of applicant names, addresses, BPL proof, and audio; never log raw PII.
+- **Admin Observability**: Separate `/admin/login` and Admin Dashboard tracking system request volume, stage drop-off, and per-user agent evaluation performance (`latency`, `tokens/cost`, `lint pass rate`, `PIO confidence`), with raw citizen PII/transcripts masked by default (+ explicit dev-only debug toggle).
 - **Portal Compliance**: Never bypass government CAPTCHAs or anti-bot gates.
 - **Success Targets**: High Section 6(1) compliance rate (0 *"why"* queries); <5 min story-to-confirmed-draft; cost drop from ₹500–₹2,000 to ₹10 (₹0 BPL).

@@ -25,6 +25,7 @@
 - [ ] **T1.3** Implement ADK `Runner` + `LiveRequestQueue` for 16 kHz PCM Gemini Live WebSocket streaming with idle timeout & clean teardown (`orchestrator/live_runner.py`).
 - [ ] **T1.4** Register stub tool interfaces for specialist agents so orchestrator routing is testable in isolation.
 - [ ] **T1.5 — Evals (`test_orchestrator_eval.py`)**: Verify valid stage transitions, refusal to skip confirmation, out-of-scope deflection, language persistence (`hi`/`mr`/Hinglish), and ADK tool-trajectory order.
+- [ ] **T1.6 — Per-Agent Telemetry & Online Eval Recorder (`orchestrator/telemetry.py`)**: Hook ADK Runner & Pydantic AI specialist calls to persist PII-safe per-user/per-RTI metrics (`agent_name`, `stage`, `language`, `latency_ms`, `input_tokens`, `output_tokens`, `est_cost_usd`, `lint_passed`, `pio_confidence`, `eval_score`, `status`) into `agent_eval_runs` (feeding the MVP 2 Admin Dashboard and Phase 10 Cloud Trace), plus unit tests verifying zero raw PII is stored in telemetry rows.
 
 ## Phase 2 — Agent 1: Fact Extractor & Slot-Filler (`fact_extractor_agent` · Pydantic AI) *(MVP 1–2)*
 - [ ] **T2.1 — Persona (`fact_extractor_persona.md`)**: Meticulous intake clerk parsing colloquial/code-mixed speech; extracts only stated facts; plans ≤3 concise, polite follow-ups for missing high-value slots (`application_date`, `acknowledgment_number`, `office_location`, `district_state`, `applicant_name`, `bpl_status`). **Hard rule**: unmentioned fields MUST be `null`.
@@ -82,9 +83,9 @@
 ## Phase 10 — Google Cloud Deployment & Observability
 - [ ] **T10.1** Build multi-stage `Dockerfile` (`python:3.12-slim` + `uv` + Noto fonts) bundling FastAPI + ADK Runner + Pydantic AI.
 - [ ] **T10.2** Enable GCP APIs (`asia-south1`): Cloud Run, Artifact Registry, Secret Manager, Cloud Storage, Cloud Logging/Trace, Cloud Scheduler.
-- [ ] **T10.3** Store `GEMINI_API_KEY`, `DATABASE_URL`, `DATABASE_AUTH_TOKEN`, `SESSION_SECRET` in Secret Manager.
+- [ ] **T10.3** Store `GEMINI_API_KEY`, `DATABASE_URL`, `DATABASE_AUTH_TOKEN`, `SESSION_SECRET` (plus `ADMIN_EMAIL`, `ADMIN_PASSWORD` only if seeding in cloud) in Secret Manager.
 - [ ] **T10.4** Deploy to Cloud Run (`min-instances=0`, WebSocket affinity, `timeout=900s`).
-- [ ] **T10.5** Add OpenTelemetry spans (`agent_name`, `stage`, `language`, `latency_ms`, `tokens`, `lint_passed`) to Cloud Trace/Logging with **strict PII redaction**.
+- [ ] **T10.5** Add OpenTelemetry spans (`agent_name`, `stage`, `language`, `latency_ms`, `tokens`, `lint_passed`) reusing `orchestrator/telemetry.py` to Cloud Trace/Logging with **strict PII redaction**.
 - [ ] **T10.6** Configure daily free-tier Cloud Scheduler job for 30-day statutory clock checks (MVP 4+).
 - [ ] **T10.7** Run live Cloud Run smoke evals (health, cookie auth, Gemini Live WS handshake, pension-transfer dry run).
 - [ ] **T10.8** *(Optional · MVP 5)* Package standalone ADK agent for **Vertex AI Agent Engine** if omnichannel concurrency requires splitting off Cloud Run.

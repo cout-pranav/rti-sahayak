@@ -10,7 +10,7 @@ frontend/src/   { main.tsx, router.tsx, lib/, hooks/, components/, pages/ }
 tests/          { backend/, components/, e2e/ }   # Unified `uv run pytest`
 docker/         { backend.Dockerfile, frontend.Dockerfile } + docker-compose.yml
 ```
-- **Seams into Agent Plan**: `WS /ws/voice/{rti_id}` ↔ `orchestrator/live_runner.py` · `POST /api/rtis/*` ↔ `FactExtractor/Drafter/Linter/Confirm` · `pio_fts` table ↔ `PIORouterAgent` · `POST /api/rtis/{id}/reply` & cron ↔ `ReplyTrackerAgent`/`AppealDrafterAgent`.
+- **Seams into Agent Plan**: `WS /ws/voice/{rti_id}` ↔ `orchestrator/live_runner.py` · `POST /api/rtis/*` ↔ `FactExtractor/Drafter/Linter/Confirm` · `pio_fts` table ↔ `PIORouterAgent` · `agent_eval_runs` table ↔ `orchestrator/telemetry.py` & `/api/admin/*` · `POST /api/rtis/{id}/reply` & cron ↔ `ReplyTrackerAgent`/`AppealDrafterAgent`.
 
 ---
 
@@ -23,18 +23,18 @@ docker/         { backend.Dockerfile, frontend.Dockerfile } + docker-compose.yml
 
 ## Phase 1 — Database, Migrations & Curated PIO FTS5 *(SQLite / Turso libSQL)*
 - [ ] **A1.1** Build async SQLAlchemy 2.0 engine (`core/db.py`) switching via `DATABASE_URL` between local `sqlite+aiosqlite` (WAL + FK pragmas) and **Turso `libSQL`**.
-- [ ] **A1.2** Define `users` (`id`, `email`, `phone`, `password_hash`, `full_name`, `preferred_language`, `default_address`, `bpl_card_holder`) and `sessions` (`id`, `token_hash` SHA-256 unique, `user_id`, `expires_at`, `revoked_at`, `user_agent`).
-- [ ] **A1.3** Define `rti_applications` (`id`, `user_id` nullable, `guest_token_hash`, `status`, `spoken_language`, `output_language`, `facts_json`, `draft_json`, `compliance_json`, `pio_json`, `pio_confidence`, `fee_type`, `payment_status`, `filing_mode`, `registration_or_tracking_no`, `filed_at`, `statutory_due_at`, `is_life_or_liberty`), `rti_milestones`, and `attachments` (`PACKET_PDF | BPL_PROOF | PIO_REPLY | APPEAL_PDF`).
+- [ ] **A1.2** Define `users` (`id`, `email`, `phone`, `password_hash`, `role` `'citizen' | 'admin'` default `'citizen'`, `full_name`, `preferred_language`, `default_address`, `bpl_card_holder`) and `sessions` (`id`, `token_hash` SHA-256 unique, `user_id`, `expires_at`, `revoked_at`, `user_agent`).
+- [ ] **A1.3** Define `rti_applications` (`id`, `user_id` nullable, `guest_token_hash`, `status`, `spoken_language`, `output_language`, `facts_json`, `draft_json`, `compliance_json`, `pio_json`, `pio_confidence`, `fee_type`, `payment_status`, `filing_mode`, `registration_or_tracking_no`, `filed_at`, `statutory_due_at`, `is_life_or_liberty`), `rti_milestones`, `attachments` (`PACKET_PDF | BPL_PROOF | PIO_REPLY | APPEAL_PDF`), and `agent_eval_runs` (`id`, `rti_id`, `user_id`, `agent_name`, `stage`, `language`, `latency_ms`, `input_tokens`, `output_tokens`, `est_cost_usd`, `lint_passed`, `pio_confidence`, `eval_score`, `status`, `error_code`, `created_at`).
 - [ ] **A1.4** Define `pio_directory` + SQLite **FTS5** virtual table (`pio_fts`) with sync triggers (including FAA columns for MVP 5).
 - [ ] **A1.5** Init async Alembic and create `001_initial_schema`.
-- [ ] **A1.6** Write idempotent `seeds/seed_pios.py` (top Central Ministries + key State departments across the 7 language regions).
+- [ ] **A1.6** Write idempotent `seeds/seed_pios.py` (top Central Ministries + key State departments across the 7 language regions) and `seeds/seed_admin.py` (idempotent admin seeder reading `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env`, Argon2id hash, `role='admin'`).
 - [ ] **A1.7 — Tests (`tests/backend/test_db_and_fts.py`)**: Migration smoke on in-memory SQLite, FK cascades, and FTS5 ranking checks.
 
 ## Phase 2 — Native FastAPI Cookie DB-Session Auth *(Replaces `better-auth`)*
 - [ ] **A2.1** Build `core/security.py`: `pwdlib[argon2]` hashing, `secrets.token_urlsafe(32)` + SHA-256 hashing, `rti_session` cookie helper (`HttpOnly`, `Secure`, `SameSite=Lax`).
 - [ ] **A2.2** Build `auth/service.py`: `create_session`, `validate_session` (non-revoked + non-expired + sliding renewal), `revoke_session`, `claim_guest_rtis`.
-- [ ] **A2.3** Build `auth/dependencies.py`: `get_current_user` (401 on invalid/revoked), `get_optional_user` (guest-first), and CSRF Origin / `X-CSRF-Token` guard for mutating cookie requests.
-- [ ] **A2.4** Implement `auth/router.py`: `POST /api/auth/register`, `/login`, `/logout`, `GET /api/auth/me` (+ optional `authlib` Google OAuth).
+- [ ] **A2.3** Build `auth/dependencies.py`: `get_current_user` (401 on invalid/revoked), `get_optional_user` (guest-first), `require_admin` (`403` for non-admin), and CSRF Origin / `X-CSRF-Token` guard for mutating cookie requests.
+- [ ] **A2.4** Implement `auth/router.py`: `POST /api/auth/register`, `/login`, `/logout`, `GET /api/auth/me`, plus `POST /api/admin/auth/login` (rejects non-admin roles on admin login route) (+ optional `authlib` Google OAuth).
 - [ ] **A2.5 — Tests (`tests/backend/test_auth.py`)**: Register/login/me/logout, cookie flags, immediate revocation on logout, expiry rejection, CSRF enforcement, and guest-draft claiming.
 
 ## Phase 3 — Backend REST API, Storage & Voice WebSocket Gateway *(MVP 1–3)*
@@ -48,7 +48,7 @@ docker/         { backend.Dockerfile, frontend.Dockerfile } + docker-compose.yml
 - [ ] **A4.1** Configure Tailwind theme (high-contrast mobile-first, ≥48px touch targets), **Noto Sans** Indic fonts, and `shadcn/ui` primitives (`Button`, `Card`, `Badge`, `Dialog`, `Drawer`, `Tabs`, `Alert`, `Progress`, `Input`, `Select`).
 - [ ] **A4.2** Build typed fetch client (`src/lib/api.ts`) with `credentials: "include"`, CSRF header forwarding, and TanStack Query v5 provider.
 - [ ] **A4.3** Build `useAuth()` (`["auth", "me"]`), `/login`, `/signup`, and inline **Save & Track Account Modal** for guest-to-user conversion.
-- [ ] **A4.4** Set up mobile-first app shell (stage stepper + bottom action bar) and React Router v7 routes (`/`, `/capture`, `/confirm/:id`, `/packet/:id`, `/tracker`, `/appeals/:id`, `/login`, `/signup`).
+- [ ] **A4.4** Set up mobile-first app shell (stage stepper + bottom action bar) and React Router v7 routes (`/`, `/capture`, `/confirm/:id`, `/packet/:id`, `/tracker`, `/appeals/:id`, `/login`, `/signup`, `/admin/login`, `/admin`, `/admin/users/:userId`).
 - [ ] **A4.5** Add dev-only `/__test__/components/:name` harness route for isolated Python `pytest-playwright` component testing.
 - [ ] **A4.6 — Tests (`tests/components/test_auth_and_shell.py`)**: `pytest-playwright` + `axe-playwright-python` mobile layout, auth form states, and WCAG checks.
 
@@ -58,6 +58,13 @@ docker/         { backend.Dockerfile, frontend.Dockerfile } + docker-compose.yml
 - [ ] **A5.3** Build `/capture`: large mic orb + waveform, language selector pill (`hi`/`en` → `mr` → 7 langs), collapsible live **Extracted Facts Card** showing captured & missing slots.
 - [ ] **A5.4** Build `/confirm/:id`: numbered Section 6(1) draft, green/amber **Legal Linter Badges**, **"Listen in My Language"** read-back + **"Speak a Change"** revision controls, manual edit fallback, and explicit **"Approve & Continue"** button.
 - [ ] **A5.5 — Tests (`tests/components/test_voice_ui.py`, `tests/e2e/test_voice_flow.py`)**: `pytest-playwright` with `--use-fake-device-for-media-stream` + mock WS verifying Capture → Follow-Up → Draft → Read-Back → Edit → Approve.
+
+## Phase 5B — Admin Portal & Per-User Agent Performance Dashboard *(Completes MVP 2 Observability)*
+- [ ] **A5.6** Verify `seeds/seed_admin.py` CLI + `ADMIN_EMAIL` / `ADMIN_PASSWORD` in `.env.example` (never hardcoded) & `POST /api/admin/auth/login` + `require_admin`.
+- [ ] **A5.7** Implement `api/admin.py` (all protected by `Depends(require_admin)`): `GET /api/admin/overview` (total/active users, requests over time, stage drop-off funnel, avg latency, tokens/est. cost, lint pass rate, PIO verified rate), `GET /api/admin/users` (paginated user list with request count, avg eval score, lint rate, est. cost), and `GET /api/admin/users/{user_id}` (user sessions + per-agent `agent_eval_runs` breakdown; PII/transcripts masked by default, optional unmasked debug payload strictly gated by `settings.DEBUG and debug=true`).
+- [ ] **A5.8** Build separate `/admin/login` page and `AdminRoute` guard (`user?.role === 'admin'`).
+- [ ] **A5.9** Build `/admin` dashboard (KPI cards, stage drop-off, searchable users table) and `/admin/users/:userId` user detail page (RTI list + per-agent eval performance table + dev-only debug toggle hidden in prod).
+- [ ] **A5.10 — Tests (`tests/backend/test_admin.py`, `tests/e2e/test_admin_dashboard.py`)**: Test `seed_admin.py` idempotency, citizen `403` on `/api/admin/*` and rejection at `/api/admin/auth/login`, PII masking by default + debug flag rejected when `DEBUG=false`, and Playwright E2E admin login → dashboard → user detail per-agent eval inspection.
 
 ## Phase 6 — PIO Routing UI & Print-Ready PDF Packet *(Completes MVP 3)*
 - [ ] **A6.1** Build `services/pdf_packet.py` (`WeasyPrint` + Jinja2 + Noto Indic fonts): Page 1 official Section 6(1) RTI letter; Page 2 Speed Post envelope & ₹10/BPL dispatch checklist.

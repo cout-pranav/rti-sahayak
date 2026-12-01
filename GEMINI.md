@@ -13,6 +13,7 @@
 - **Frontend**: React 19 + TypeScript + Vite + React Router v7 + TanStack Query v5 + Tailwind CSS + `shadcn/ui` + Web Audio `AudioWorklet` (16 kHz PCM WebSocket from **MVP 1**).
 - **Backend**: Python 3.12+ (`uv`) + FastAPI + Uvicorn + Pydantic v2.
 - **Auth**: Native FastAPI **Cookie DB-Session Auth** (chosen over JS-only `better-auth` to avoid a second runtime): opaque token → SHA-256 hash in DB `sessions` table, `HttpOnly`/`Secure`/`SameSite=Lax` cookie (`rti_session`), `pwdlib[argon2]`, CSRF guard, Guest-First → Claim Draft on signup.
+- **Admin & Telemetry (MVP 2+)**: `users.role ('citizen'|'admin')`, idempotent env-based `seeds/seed_admin.py`, separate `/admin/login` + `require_admin` guard, `agent_eval_runs` per-user agent performance table, and `/admin` + `/admin/users/:userId` dashboard (PII masked by default + dev-only `DEBUG=true` toggle).
 - **Database & Storage**: Local **SQLite (`aiosqlite`)** → **Turso (`libSQL`) Free Tier** on Cloud Run (SQLAlchemy 2.0 + Alembic + **FTS5** curated PIO directory); **GCS** (`asia-south1`) for PDFs/uploads.
 - **Agents & AI**:
   - **Google ADK**: Root orchestrator (`rti_orchestrator`), state transitions, bidirectional **Gemini Live API** voice streaming (used from **MVP 1** for dev/prototyping), deployed on Cloud Run (optional Vertex AI Agent Engine at MVP 5).

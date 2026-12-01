@@ -12,6 +12,7 @@
 | **PIO Routing** | Placeholder PIO | Dept category hint | Hybrid LLM + curated FTS5 + confidence flag | Expanded 7-region curated directory | FAA lookup + feedback verification loop |
 | **Filing & Fee** | Copyable text | Copyable validated draft | Print-ready PDF packet + Speed Post/₹10/BPL checklist | ₹10 UPI flow + BPL ₹0 path + filing log | Assisted portal workflow + status sync |
 | **Tracking** | — | — | Manual reference checklist | 30-day/48-hr clock + voice updates + PIO reply vision summary | Proactive omnichannel alerts + Day-31 appeal trigger |
+| **Admin & Telemetry** | — | Seed admin, `/admin/login`, request metrics & per-user agent eval dashboard (PII masked + dev debug toggle) | + PIO verified-rate tracking | + 7-lang & Vision reply eval metrics | + Omnichannel & appeal eval metrics |
 
 ## 2. Tier Definitions & Exit Criteria
 
@@ -21,9 +22,9 @@
 - **Exit Demo**: Speaking the *father's pension transfer* story in Hindi produces 3–5 objective English queries (daily progress report, movement register, officer names), zero *"why"* phrasing, zero invented receipt numbers.
 
 ### MVP 2 — Interactive: Conversational Follow-Ups, Read-Back & Legal Linter
-- **Scope**: + 2–3 spoken follow-up questions for missing dates/receipts/office; automated legal linter fixing *"why"*, Section 8(1)(j), and length violations; plain-language spoken read-back in `hi`/`mr`/`en`; voice-edit revision loop; explicit approval gate.
+- **Scope**: + 2–3 spoken follow-up questions for missing dates/receipts/office; automated legal linter fixing *"why"*, Section 8(1)(j), and length violations; plain-language spoken read-back in `hi`/`mr`/`en`; voice-edit revision loop; explicit approval gate; seeded admin, separate `/admin/login`, and Admin Dashboard showing request volume & per-user agent eval performance (PII masked by default + dev-only debug toggle).
 - **Gemini Role**: Multi-turn Gemini Live voice I/O + Gemini Flash legal compliance linter.
-- **Exit Demo**: User completes intake, hears drafted legal queries read back in Hindi/Marathi, changes one fact by voice, and approves without typing.
+- **Exit Demo**: User completes intake, hears drafted legal queries read back in Hindi/Marathi, changes one fact by voice, and approves without typing; admin logs in at `/admin/login` to inspect request metrics and that user's per-agent eval breakdown.
 
 ### MVP 3 — Actionable: Smart PIO Routing & Ready-to-Mail Packet
 - **Scope**: + Central/State/Municipal disambiguation; hybrid PIO lookup (curated FTS5 directory first, LLM fallback with `verified` vs. `needs_verification` badge & Section 6(3) awareness); optional state-language formal draft; downloadable print-ready PDF packet (formatted RTI letter + PIO envelope block + ₹10/BPL & Speed Post checklist).
