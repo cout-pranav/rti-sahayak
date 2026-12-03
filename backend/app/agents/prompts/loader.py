@@ -6,7 +6,9 @@ from typing import Any
 
 PROMPTS_DIR = Path(__file__).resolve().parent
 
-_PLACEHOLDER_PATTERN = re.compile(r"\{\{([a-zA-Z_][a-zA-Z0-9_]*)\}\}|\{([a-zA-Z_][a-zA-Z0-9_]*)\}")
+_PLACEHOLDER_PATTERN = re.compile(
+    r"\{\{([a-zA-Z_][a-zA-Z0-9_]*)\??\}\}|\{([a-zA-Z_][a-zA-Z0-9_]*)\??\}"
+)
 
 
 def _resolve_persona_path(name: str, prompts_dir: Path = PROMPTS_DIR) -> Path:
