@@ -45,12 +45,12 @@ docker/         { backend.Dockerfile, frontend.Dockerfile } + docker-compose.yml
 - [x] **A3.5 — Tests (`tests/backend/test_api_and_ws.py`)**: `httpx.AsyncClient` + `websocket_connect` (mocked ADK runner) verifying user isolation, guest claiming, and WS framing.
 
 ## Phase 4 — Frontend Foundation, Routing, Styling & Auth *(Core UI)*
-- [ ] **A4.1** Configure Tailwind theme (high-contrast mobile-first, ≥48px touch targets), **Noto Sans** Indic fonts, and `shadcn/ui` primitives (`Button`, `Card`, `Badge`, `Dialog`, `Drawer`, `Tabs`, `Alert`, `Progress`, `Input`, `Select`).
-- [ ] **A4.2** Build typed fetch client (`src/lib/api.ts`) with `credentials: "include"`, CSRF header forwarding, and TanStack Query v5 provider.
-- [ ] **A4.3** Build `useAuth()` (`["auth", "me"]`), `/login`, `/signup`, and inline **Save & Track Account Modal** for guest-to-user conversion.
-- [ ] **A4.4** Set up mobile-first app shell (stage stepper + bottom action bar) and React Router v7 routes (`/`, `/capture`, `/confirm/:id`, `/packet/:id`, `/tracker`, `/appeals/:id`, `/login`, `/signup`, `/admin/login`, `/admin`, `/admin/users/:userId`).
-- [ ] **A4.5** Add dev-only `/__test__/components/:name` harness route for isolated Python `pytest-playwright` component testing.
-- [ ] **A4.6 — Tests (`tests/components/test_auth_and_shell.py`)**: `pytest-playwright` + `axe-playwright-python` mobile layout, auth form states, and WCAG checks.
+- [x] **A4.1** Configure Tailwind theme (high-contrast mobile-first, ≥48px touch targets), **Noto Sans** Indic fonts, and `shadcn/ui` primitives (`Button`, `Card`, `Badge`, `Dialog`, `Drawer`, `Tabs`, `Alert`, `Progress`, `Input`, `Select`).
+- [x] **A4.2** Build typed fetch client (`src/lib/api.ts`) with `credentials: "include"`, CSRF header forwarding, and TanStack Query v5 provider.
+- [x] **A4.3** Build `useAuth()` (`["auth", "me"]`), `/login`, `/signup`, and inline **Save & Track Account Modal** for guest-to-user conversion.
+- [x] **A4.4** Set up mobile-first app shell (stage stepper + bottom action bar) and React Router v7 routes (`/`, `/capture`, `/confirm/:id`, `/packet/:id`, `/tracker`, `/appeals/:id`, `/login`, `/signup`, `/admin/login`, `/admin`, `/admin/users/:userId`).
+- [x] **A4.5** Add dev-only `/__test__/components/:name` harness route for isolated Python `pytest-playwright` component testing.
+- [x] **A4.6 — Tests (`tests/components/test_auth_and_shell.py`)**: `pytest-playwright` + `axe-playwright-python` mobile layout, auth form states, and WCAG checks.
 
 ## Phase 5 — Live Voice Capture & Confirm UI *(Completes MVP 1–2)*
 - [ ] **A5.1** Build Web Audio `AudioWorklet` (`src/lib/audio/`) for 16 kHz PCM capture + buffered PCM playback with tap-to-interrupt barge-in.
