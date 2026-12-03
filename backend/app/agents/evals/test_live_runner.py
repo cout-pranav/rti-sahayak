@@ -48,7 +48,6 @@ async def test_live_runner_init_and_16khz_pcm_enqueue() -> None:
 
     run_config = build_live_run_config()
     assert run_config.streaming_mode == StreamingMode.BIDI
-    assert run_config.save_live_audio is False
     assert run_config.save_live_blob is False
 
     custom_runner = create_live_runner(session_service=InMemorySessionService())

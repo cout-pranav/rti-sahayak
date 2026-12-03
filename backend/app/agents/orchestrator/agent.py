@@ -7,11 +7,20 @@ from uuid import uuid4
 from google.adk.agents import Agent
 from google.adk.agents.readonly_context import ReadonlyContext
 from google.adk.events import Event, EventActions
+from google.adk.models.base_llm import BaseLlm
 from google.adk.sessions import BaseSessionService, InMemorySessionService, Session
+from google.adk.tools import ToolContext
 
 from app.agents.config import AgentSettings, get_agent_settings
 from app.agents.prompts.loader import load_persona
-from app.agents.schemas.rti_state import LanguageCode, RTISessionState, SessionStage
+from app.agents.schemas.rti_state import (
+    ComplianceReport,
+    LanguageCode,
+    PIORoutingResult,
+    RTIDraft,
+    RTISessionState,
+    SessionStage,
+)
 
 APP_NAME = "rti_sahayak"
 ORCHESTRATOR_NAME = "rti_orchestrator"
@@ -270,15 +279,308 @@ class RTISessionStore:
         return await self.save_state(user_id=user_id, state=updated, author=author)
 
 
+def _read_tool_state(tool_context: ToolContext | None) -> RTISessionState:
+    """Read typed RTISessionState from ADK ToolContext or return a fresh default."""
+    if tool_context is None:
+        return RTISessionState(session_id=uuid4().hex)
+    return deserialize_rti_state(tool_context.state)
+
+
+def _write_tool_state(
+    tool_context: ToolContext | None,
+    previous: RTISessionState,
+    updated: RTISessionState,
+) -> RTISessionState:
+    """Validate stage transitions and write serialized RTISessionState into ToolContext."""
+    if updated.stage != previous.stage:
+        candidate = updated.model_copy(update={"stage": previous.stage})
+        validate_stage_transition(candidate, updated.stage)
+
+    if tool_context is not None:
+        for key, value in serialize_rti_state(updated).items():
+            tool_context.state[key] = value
+    return updated
+
+
+async def extract_and_update_facts(
+    utterance: str,
+    language: str | None = None,
+    tool_context: ToolContext | None = None,
+) -> dict[str, Any]:
+    """Stub specialist tool: extract stated grievance facts without fabricating missing slots.
+
+    Args:
+        utterance: Raw citizen speech transcript for this turn.
+        language: Optional detected/preferred ISO language code (hi, mr, ta, te, bn, kn, en).
+    """
+    current = _read_tool_state(tool_context)
+    resolved_lang = current.language
+    if language:
+        try:
+            resolved_lang = LanguageCode(language.strip().lower())
+        except ValueError:
+            pass
+
+    clean_utterance = utterance.strip()
+    updated_facts = current.facts.model_copy(
+        update={
+            "grievance_summary": clean_utterance or current.facts.grievance_summary,
+        }
+    )
+    updated = current.model_copy(
+        update={
+            "language": resolved_lang,
+            "facts": updated_facts,
+        }
+    )
+    _write_tool_state(tool_context, current, updated)
+
+    return {
+        "status": "stub",
+        "tool": "extract_and_update_facts",
+        "stage": updated.stage.value,
+        "language": updated.language.value,
+        "facts": updated.facts.model_dump(mode="json"),
+        "follow_up_questions": [],
+        "is_ready_for_drafting": bool(updated.facts.grievance_summary),
+    }
+
+
+async def route_pio(
+    department_hint: str | None = None,
+    location_hint: str | None = None,
+    tool_context: ToolContext | None = None,
+) -> dict[str, Any]:
+    """Stub specialist tool: resolve Central/State/Municipal PIO with explicit confidence flag.
+
+    Args:
+        department_hint: Optional public authority or department mentioned by the citizen.
+        location_hint: Optional city, tehsil, district, or state mentioned by the citizen.
+    """
+    current = _read_tool_state(tool_context)
+    routing = PIORoutingResult(
+        confidence="needs_verification",
+        tier="unknown",
+        public_authority=department_hint or current.facts.department_or_office,
+        district=location_hint or current.facts.district_state,
+        section_6_3_transfer_note=(
+            "If this office is not the concerned public authority, please transfer "
+            "the application under Section 6(3) of the RTI Act, 2005 within 5 days."
+        ),
+    )
+    updated = current.model_copy(
+        update={
+            "stage": SessionStage.ROUTE,
+            "pio_routing": routing,
+        }
+    )
+    _write_tool_state(tool_context, current, updated)
+
+    return {
+        "status": "stub",
+        "tool": "route_pio",
+        "stage": updated.stage.value,
+        "pio_routing": routing.model_dump(mode="json"),
+    }
+
+
+async def draft_rti_application(
+    output_language: str = "en",
+    tool_context: ToolContext | None = None,
+) -> dict[str, Any]:
+    """Stub specialist tool: draft a concise Section 6(1)/2(f) RTI application.
+
+    Args:
+        output_language: Target formal draft language code (default 'en').
+    """
+    current = _read_tool_state(tool_context)
+    try:
+        draft_lang = LanguageCode(output_language.strip().lower())
+    except ValueError:
+        draft_lang = LanguageCode.EN
+
+    pio_name = (
+        current.pio_routing.public_authority
+        if current.pio_routing and current.pio_routing.public_authority
+        else "[Public Authority / PIO Office]"
+    )
+    applicant = current.facts.applicant_name or "[Applicant Full Name]"
+    summary = current.facts.grievance_summary or "[Brief Grievance Summary]"
+    fee_clause = (
+        "Applicant belongs to Below Poverty Line (BPL) category; fee exempted under Section 7(5)."
+        if current.facts.bpl_status is True
+        else "Statutory application fee of Rs. 10 is enclosed under Section 6(1)."
+    )
+    queries = [
+        "Certified copy of the daily progress report and action taken on the referenced matter.",
+        "Name and official designation of the officers responsible for processing this matter.",
+    ]
+    full_text = (
+        f"To: Public Information Officer, {pio_name}\n"
+        f"Applicant: {applicant}\n"
+        f"Subject: Request for official records under Section 6(1) of the RTI Act, 2005\n"
+        f"Context: {summary}\n"
+        f"1. {queries[0]}\n"
+        f"2. {queries[1]}\n"
+        f"{fee_clause}"
+    )
+    placeholders = [
+        marker
+        for marker in ("[Public Authority / PIO Office]", "[Applicant Full Name]", "[Brief Grievance Summary]")
+        if marker in full_text
+    ]
+
+    draft = RTIDraft(
+        subject="Request for official records under Section 6(1) of the RTI Act, 2005",
+        pio_block=f"Public Information Officer, {pio_name}",
+        facts_summary=summary,
+        queries=queries,
+        fee_bpl_clause=fee_clause,
+        full_text=full_text,
+        language=draft_lang,
+        word_count=len(full_text.split()),
+        placeholders=placeholders,
+    )
+    updated = current.model_copy(
+        update={
+            "stage": SessionStage.DRAFT,
+            "draft": draft,
+            "confirmed": False,
+        }
+    )
+    _write_tool_state(tool_context, current, updated)
+
+    return {
+        "status": "stub",
+        "tool": "draft_rti_application",
+        "stage": updated.stage.value,
+        "draft": draft.model_dump(mode="json"),
+    }
+
+
+async def lint_rti_draft(
+    tool_context: ToolContext | None = None,
+) -> dict[str, Any]:
+    """Stub specialist tool: audit the current RTIDraft for RTI Act, 2005 compliance."""
+    current = _read_tool_state(tool_context)
+    if current.draft is None:
+        return {
+            "status": "error",
+            "tool": "lint_rti_draft",
+            "error": "No RTIDraft present in session state to lint.",
+        }
+
+    report = ComplianceReport(
+        passed=True,
+        risk_score=0.0,
+        violations=[],
+        revised_queries=list(current.draft.queries),
+        notes="Stub compliance check passed.",
+    )
+    updated = current.model_copy(update={"compliance": report})
+    _write_tool_state(tool_context, current, updated)
+
+    return {
+        "status": "stub",
+        "tool": "lint_rti_draft",
+        "stage": updated.stage.value,
+        "compliance": report.model_dump(mode="json"),
+    }
+
+
+async def confirm_rti_draft(
+    action: str,
+    edit_note: str | None = None,
+    tool_context: ToolContext | None = None,
+) -> dict[str, Any]:
+    """Stub specialist tool: process explicit citizen confirmation or voice edit intent.
+
+    Args:
+        action: One of APPROVE, EDIT_FACT, REMOVE_QUERY, ADD_QUERY, REPEAT, CANCEL.
+        edit_note: Optional spoken revision note when editing facts or queries.
+    """
+    current = _read_tool_state(tool_context)
+    if current.draft is None:
+        return {
+            "status": "error",
+            "tool": "confirm_rti_draft",
+            "confirmed": False,
+            "error": "Cannot confirm before an RTIDraft has been generated.",
+        }
+
+    normalized = action.strip().upper()
+    working = current
+    if working.stage == SessionStage.DRAFT:
+        working = transition_session_stage(working, SessionStage.CONFIRM)
+        _write_tool_state(tool_context, current, working)
+
+    if normalized == "APPROVE":
+        updated = working.model_copy(
+            update={"confirmed": True, "stage": SessionStage.FILE_TRACK}
+        )
+        _write_tool_state(tool_context, working, updated)
+        return {
+            "status": "stub",
+            "tool": "confirm_rti_draft",
+            "action": normalized,
+            "confirmed": True,
+            "stage": updated.stage.value,
+        }
+
+    if normalized in {"EDIT_FACT", "REMOVE_QUERY", "ADD_QUERY"}:
+        updated = working.model_copy(
+            update={"confirmed": False, "stage": SessionStage.DRAFT}
+        )
+        _write_tool_state(tool_context, working, updated)
+        return {
+            "status": "stub",
+            "tool": "confirm_rti_draft",
+            "action": normalized,
+            "edit_note": edit_note,
+            "confirmed": False,
+            "stage": updated.stage.value,
+        }
+
+    if normalized in {"REPEAT", "CANCEL"}:
+        updated = working.model_copy(update={"confirmed": False})
+        _write_tool_state(tool_context, working, updated)
+        return {
+            "status": "stub",
+            "tool": "confirm_rti_draft",
+            "action": normalized,
+            "confirmed": False,
+            "stage": updated.stage.value,
+        }
+
+    return {
+        "status": "rejected",
+        "tool": "confirm_rti_draft",
+        "action": normalized,
+        "confirmed": False,
+        "stage": working.stage.value,
+        "error": "Explicit APPROVE is required to confirm and proceed to FILE_TRACK.",
+    }
+
+
+DEFAULT_SPECIALIST_TOOLS: tuple[Any, ...] = (
+    extract_and_update_facts,
+    route_pio,
+    draft_rti_application,
+    lint_rti_draft,
+    confirm_rti_draft,
+)
+
+
 def create_orchestrator_agent(
     *,
-    model: str | None = None,
+    model: str | BaseLlm | None = None,
     tools: Sequence[Any] | None = None,
     settings: AgentSettings | None = None,
 ) -> Agent:
     """Create the root Google ADK Agent bound to orchestrator_persona.md."""
     resolved_settings = settings or get_agent_settings()
     resolved_model = model or resolved_settings.gemini_live_model
+    resolved_tools = list(DEFAULT_SPECIALIST_TOOLS) if tools is None else list(tools)
 
     return Agent(
         name=ORCHESTRATOR_NAME,
@@ -288,7 +590,7 @@ def create_orchestrator_agent(
             "RTI Act, 2005 pipeline and delegating structured work to specialist tools."
         ),
         instruction=build_orchestrator_instruction,
-        tools=list(tools) if tools else [],
+        tools=resolved_tools,
     )
 
 

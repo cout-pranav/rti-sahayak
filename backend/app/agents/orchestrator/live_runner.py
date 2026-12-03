@@ -55,7 +55,6 @@ def build_live_run_config(
             types.AudioTranscriptionConfig() if enable_transcriptions else None
         ),
         save_live_blob=False,
-        save_live_audio=False,
     )
 
 
