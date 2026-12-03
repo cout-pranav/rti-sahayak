@@ -31,11 +31,11 @@ docker/         { backend.Dockerfile, frontend.Dockerfile } + docker-compose.yml
 - [x] **A1.7 — Tests (`tests/backend/test_db_and_fts.py`)**: Migration smoke on in-memory SQLite, FK cascades, and FTS5 ranking checks.
 
 ## Phase 2 — Native FastAPI Cookie DB-Session Auth *(Replaces `better-auth`)*
-- [ ] **A2.1** Build `core/security.py`: `pwdlib[argon2]` hashing, `secrets.token_urlsafe(32)` + SHA-256 hashing, `rti_session` cookie helper (`HttpOnly`, `Secure`, `SameSite=Lax`).
-- [ ] **A2.2** Build `auth/service.py`: `create_session`, `validate_session` (non-revoked + non-expired + sliding renewal), `revoke_session`, `claim_guest_rtis`.
-- [ ] **A2.3** Build `auth/dependencies.py`: `get_current_user` (401 on invalid/revoked), `get_optional_user` (guest-first), `require_admin` (`403` for non-admin), and CSRF Origin / `X-CSRF-Token` guard for mutating cookie requests.
-- [ ] **A2.4** Implement `auth/router.py`: `POST /api/auth/register`, `/login`, `/logout`, `GET /api/auth/me`, plus `POST /api/admin/auth/login` (rejects non-admin roles on admin login route) (+ optional `authlib` Google OAuth).
-- [ ] **A2.5 — Tests (`tests/backend/test_auth.py`)**: Register/login/me/logout, cookie flags, immediate revocation on logout, expiry rejection, CSRF enforcement, and guest-draft claiming.
+- [x] **A2.1** Build `core/security.py`: `pwdlib[argon2]` hashing, `secrets.token_urlsafe(32)` + SHA-256 hashing, `rti_session` cookie helper (`HttpOnly`, `Secure`, `SameSite=Lax`).
+- [x] **A2.2** Build `auth/service.py`: `create_session`, `validate_session` (non-revoked + non-expired + sliding renewal), `revoke_session`, `claim_guest_rtis`.
+- [x] **A2.3** Build `auth/dependencies.py`: `get_current_user` (401 on invalid/revoked), `get_optional_user` (guest-first), `require_admin` (`403` for non-admin), and CSRF Origin / `X-CSRF-Token` guard for mutating cookie requests.
+- [x] **A2.4** Implement `auth/router.py`: `POST /api/auth/register`, `/login`, `/logout`, `GET /api/auth/me`, plus `POST /api/admin/auth/login` (rejects non-admin roles on admin login route) (+ optional `authlib` Google OAuth).
+- [x] **A2.5 — Tests (`tests/backend/test_auth.py`)**: Register/login/me/logout, cookie flags, immediate revocation on logout, expiry rejection, CSRF enforcement, and guest-draft claiming.
 
 ## Phase 3 — Backend REST API, Storage & Voice WebSocket Gateway *(MVP 1–3)*
 - [ ] **A3.1** Build `services/storage.py`: `StorageBackend` protocol with `LocalStorageBackend` (dev) and `GCSStorageBackend` (signed URLs + upload/download/delete).
