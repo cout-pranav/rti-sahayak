@@ -1,10 +1,11 @@
 """Shared Pydantic v2 state contracts for the RTI Sahayak agent pipeline."""
 
+import re
 from datetime import date
 from enum import StrEnum
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class SessionStage(StrEnum):
@@ -91,15 +92,40 @@ class RTIDraft(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    subject: str
-    pio_block: str
-    facts_summary: str
-    queries: list[str] = Field(default_factory=list)
-    fee_bpl_clause: str
+    subject_line: str
+    pio_addressee_block: str
+    numbered_queries: list[str] = Field(default_factory=list)
+    fee_or_bpl_clause: str
+    output_language: LanguageCode = LanguageCode.EN
+    missing_placeholders: list[str] = Field(default_factory=list)
     full_text: str
-    language: LanguageCode = LanguageCode.EN
     word_count: int = Field(default=0, ge=0)
-    placeholders: list[str] = Field(default_factory=list)
+
+    @field_validator("numbered_queries")
+    @classmethod
+    def validate_no_why_queries(cls, queries: list[str]) -> list[str]:
+        """Reject any query prefixed with 'why' under Section 2(f)."""
+        for q in queries:
+            if re.match(r"^\s*(?:\d+[.)]\s*)?why\b", q, re.IGNORECASE):
+                raise ValueError(
+                    f"Section 2(f) violation: 'why'-prefixed query is not permitted: {q!r}"
+                )
+        return queries
+
+    @field_validator("full_text")
+    @classmethod
+    def validate_draft_length(cls, text: str) -> str:
+        """Reject drafts exceeding 3,000 characters or 500 words."""
+        if len(text) > 3000:
+            raise ValueError(
+                f"Draft exceeds maximum length of 3,000 characters (got {len(text)})."
+            )
+        words = len(text.split())
+        if words > 500:
+            raise ValueError(
+                f"Draft exceeds maximum word count of 500 words (got {words})."
+            )
+        return text
 
 
 class ComplianceViolation(BaseModel):

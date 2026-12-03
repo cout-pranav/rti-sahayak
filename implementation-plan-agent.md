@@ -35,11 +35,11 @@
 - [x] **T2.5 — Evals (`test_fact_extractor_eval.py`)**: `TestModel` schema/merge/max-3 checks + golden evals (Hinglish pension without receipt # → `acknowledgment_number is None`; Marathi land mutation with receipt # → ready; noisy rambling → zero invented dates).
 
 ## Phase 3 — Agent 2: RTI Section 6(1) Drafter (`rti_drafter_agent` · Pydantic AI) *(Completes MVP 1)*
-- [ ] **T3.1 — Persona (`rti_drafter_persona.md`)**: Seasoned RTI Act, 2005 drafter converting *"why"* grievances into 3–6 crisp Section 2(f) record requests (daily progress report, movement register, officer names/designations, SLA, objection memo) in English or official state language; <500 words; explicit `[Placeholder]` for `null` facts; fee/BPL clause included.
-- [ ] **T3.2** Finalize `RTIDraft` schema with validators rejecting `"Why"`-prefixed queries or >3,000-char drafts.
-- [ ] **T3.3** Implement Pydantic AI agent (`specialists/rti_drafter.py`).
-- [ ] **T3.4** Wire `draft_rti_application` tool into ADK orchestrator (auto-runs once ready & on revisions).
-- [ ] **T3.5 — Evals (`test_rti_drafter_eval.py`)**: Deterministic checks (0 *"why"* queries, ≤500 words, placeholders preserved) + golden rubrics across pension (`en`/`hi`), land record (`mr`), passport (`en`), and unpaid wages (`ta`/`en`).
+- [x] **T3.1 — Persona (`rti_drafter_persona.md`)**: Seasoned RTI Act, 2005 drafter converting *"why"* grievances into 3–6 crisp Section 2(f) record requests (daily progress report, movement register, officer names/designations, SLA, objection memo) in English or official state language; <500 words; explicit `[Placeholder]` for `null` facts; fee/BPL clause included.
+- [x] **T3.2** Finalize `RTIDraft` schema with validators rejecting `"Why"`-prefixed queries or >3,000-char drafts.
+- [x] **T3.3** Implement Pydantic AI agent (`specialists/rti_drafter.py`).
+- [x] **T3.4** Wire `draft_rti_application` tool into ADK orchestrator (auto-runs once ready & on revisions).
+- [x] **T3.5 — Evals (`test_rti_drafter_eval.py`)**: Deterministic checks (0 *"why"* queries, ≤500 words, placeholders preserved) + golden rubrics across pension (`en`/`hi`), land record (`mr`), passport (`en`), and unpaid wages (`ta`/`en`).
 
 ## Phase 4 — Agent 3: Legal Compliance Linter (`legal_linter_agent` · Pydantic AI) *(MVP 2)*
 - [ ] **T4.1 — Persona (`legal_linter_persona.md`)**: Impartial RTI auditor simulating a skeptical PIO; flags Section 2(f) non-record/opinion queries, Section 8(1)(j) third-party privacy invasion, multi-subject bundling, vagueness, and length breaches; rewrites violations without weakening valid public accountability requests.

@@ -23,6 +23,7 @@ from app.agents.schemas.rti_state import (
     SessionStage,
 )
 from app.agents.specialists.fact_extractor import run_fact_extractor
+from app.agents.specialists.rti_drafter import run_rti_drafter
 
 APP_NAME = "rti_sahayak"
 ORCHESTRATOR_NAME = "rti_orchestrator"
@@ -426,60 +427,35 @@ async def route_pio(
 
 async def draft_rti_application(
     output_language: str = "en",
+    revision_notes: str | None = None,
     tool_context: ToolContext | None = None,
 ) -> dict[str, Any]:
-    """Stub specialist tool: draft a concise Section 6(1)/2(f) RTI application.
+    """Specialist tool: draft a concise Section 6(1)/2(f) RTI application via `rti_drafter_agent`.
+
+    Triggers automatically once `GrievanceFacts` meets drafting readiness and on citizen revision requests.
 
     Args:
         output_language: Target formal draft language code (default 'en').
+        revision_notes: Optional citizen revision instructions for updating an existing draft.
     """
     current = _read_tool_state(tool_context)
+    if not current.facts.grievance_summary and not revision_notes:
+        return {
+            "status": "not_ready",
+            "tool": "draft_rti_application",
+            "stage": current.stage.value,
+            "reason": "GrievanceFacts is not ready for drafting (missing grievance_summary).",
+        }
+
     try:
         draft_lang = LanguageCode(output_language.strip().lower())
     except ValueError:
         draft_lang = LanguageCode.EN
 
-    pio_name = (
-        current.pio_routing.public_authority
-        if current.pio_routing and current.pio_routing.public_authority
-        else "[Public Authority / PIO Office]"
-    )
-    applicant = current.facts.applicant_name or "[Applicant Full Name]"
-    summary = current.facts.grievance_summary or "[Brief Grievance Summary]"
-    fee_clause = (
-        "Applicant belongs to Below Poverty Line (BPL) category; fee exempted under Section 7(5)."
-        if current.facts.bpl_status is True
-        else "Statutory application fee of Rs. 10 is enclosed under Section 6(1)."
-    )
-    queries = [
-        "Certified copy of the daily progress report and action taken on the referenced matter.",
-        "Name and official designation of the officers responsible for processing this matter.",
-    ]
-    full_text = (
-        f"To: Public Information Officer, {pio_name}\n"
-        f"Applicant: {applicant}\n"
-        f"Subject: Request for official records under Section 6(1) of the RTI Act, 2005\n"
-        f"Context: {summary}\n"
-        f"1. {queries[0]}\n"
-        f"2. {queries[1]}\n"
-        f"{fee_clause}"
-    )
-    placeholders = [
-        marker
-        for marker in ("[Public Authority / PIO Office]", "[Applicant Full Name]", "[Brief Grievance Summary]")
-        if marker in full_text
-    ]
-
-    draft = RTIDraft(
-        subject="Request for official records under Section 6(1) of the RTI Act, 2005",
-        pio_block=f"Public Information Officer, {pio_name}",
-        facts_summary=summary,
-        queries=queries,
-        fee_bpl_clause=fee_clause,
-        full_text=full_text,
+    draft = await run_rti_drafter(
+        current.facts,
+        pio=current.pio_routing,
         language=draft_lang,
-        word_count=len(full_text.split()),
-        placeholders=placeholders,
     )
     updated = current.model_copy(
         update={
@@ -491,7 +467,7 @@ async def draft_rti_application(
     _write_tool_state(tool_context, current, updated)
 
     return {
-        "status": "stub",
+        "status": "ok",
         "tool": "draft_rti_application",
         "stage": updated.stage.value,
         "draft": draft.model_dump(mode="json"),
