@@ -38,11 +38,11 @@ docker/         { backend.Dockerfile, frontend.Dockerfile } + docker-compose.yml
 - [x] **A2.5 — Tests (`tests/backend/test_auth.py`)**: Register/login/me/logout, cookie flags, immediate revocation on logout, expiry rejection, CSRF enforcement, and guest-draft claiming.
 
 ## Phase 3 — Backend REST API, Storage & Voice WebSocket Gateway *(MVP 1–3)*
-- [ ] **A3.1** Build `services/storage.py`: `StorageBackend` protocol with `LocalStorageBackend` (dev) and `GCSStorageBackend` (signed URLs + upload/download/delete).
-- [ ] **A3.2** Build `ws/voice.py`: `WS /ws/voice/{rti_id}` authenticating session/guest cookie, bridging 16 kHz PCM frames ↔ ADK `LiveRequestQueue`, emitting JSON state events (`transcript`, `facts_updated`, `stage_changed`, `draft_ready`), and closing idle sockets cleanly.
-- [ ] **A3.3** Implement `api/rtis.py`: `POST/GET /api/rtis`, `GET /api/rtis/{id}`, `PATCH /facts` & `/draft` (manual fallback + re-lint), `POST /confirm` (ownership-checked).
-- [ ] **A3.4** Implement `api/pios.py`: `GET /api/pios/search` (FTS5) + `PATCH /api/rtis/{id}/pio` (confirm/override).
-- [ ] **A3.5 — Tests (`tests/backend/test_api_and_ws.py`)**: `httpx.AsyncClient` + `websocket_connect` (mocked ADK runner) verifying user isolation, guest claiming, and WS framing.
+- [x] **A3.1** Build `services/storage.py`: `StorageBackend` protocol with `LocalStorageBackend` (dev) and `GCSStorageBackend` (signed URLs + upload/download/delete).
+- [x] **A3.2** Build `ws/voice.py`: `WS /ws/voice/{rti_id}` authenticating session/guest cookie, bridging 16 kHz PCM frames ↔ ADK `LiveRequestQueue`, emitting JSON state events (`transcript`, `facts_updated`, `stage_changed`, `draft_ready`), and closing idle sockets cleanly.
+- [x] **A3.3** Implement `api/rtis.py`: `POST/GET /api/rtis`, `GET /api/rtis/{id}`, `PATCH /facts` & `/draft` (manual fallback + re-lint), `POST /confirm` (ownership-checked).
+- [x] **A3.4** Implement `api/pios.py`: `GET /api/pios/search` (FTS5) + `PATCH /api/rtis/{id}/pio` (confirm/override).
+- [x] **A3.5 — Tests (`tests/backend/test_api_and_ws.py`)**: `httpx.AsyncClient` + `websocket_connect` (mocked ADK runner) verifying user isolation, guest claiming, and WS framing.
 
 ## Phase 4 — Frontend Foundation, Routing, Styling & Auth *(Core UI)*
 - [ ] **A4.1** Configure Tailwind theme (high-contrast mobile-first, ≥48px touch targets), **Noto Sans** Indic fonts, and `shadcn/ui` primitives (`Button`, `Card`, `Badge`, `Dialog`, `Drawer`, `Tabs`, `Alert`, `Progress`, `Input`, `Select`).

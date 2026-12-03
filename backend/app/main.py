@@ -4,8 +4,11 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 
+from app.api.pios import router as pios_router
+from app.api.rtis import router as rtis_router
 from app.auth.router import router as auth_router
 from app.core.config import get_settings
+from app.ws.voice import router as voice_ws_router
 
 settings = get_settings()
 
@@ -23,6 +26,9 @@ app.add_middleware(
 )
 
 app.include_router(auth_router)
+app.include_router(rtis_router)
+app.include_router(pios_router)
+app.include_router(voice_ws_router)
 
 
 @app.get("/api/health")
