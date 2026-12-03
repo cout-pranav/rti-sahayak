@@ -1,7 +1,13 @@
 import { createBrowserRouter, Link, useParams } from "react-router";
+import { AdminRoute } from "@/components/AdminRoute";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { AdminDashboardPage } from "@/pages/admin/AdminDashboardPage";
+import { AdminLoginPage } from "@/pages/admin/AdminLoginPage";
+import { AdminUserDetailPage } from "@/pages/admin/AdminUserDetailPage";
+import { CapturePage } from "@/pages/CapturePage";
+import { ConfirmPage } from "@/pages/ConfirmPage";
 import { LoginPage } from "@/pages/LoginPage";
 import { SignupPage } from "@/pages/SignupPage";
 import { ComponentHarnessPage } from "@/pages/ComponentHarnessPage";
@@ -58,21 +64,11 @@ export const router = createBrowserRouter([
       { index: true, element: <HomePage /> },
       {
         path: "capture",
-        element: (
-          <StagePlaceholder
-            title="Voice Capture"
-            description="Speak your issue in your preferred language to extract RTI facts."
-          />
-        ),
+        element: <CapturePage />,
       },
       {
         path: "confirm/:id",
-        element: (
-          <StagePlaceholder
-            title="Confirm RTI Draft"
-            description="Review and confirm your RTI application after native-language read-back."
-          />
-        ),
+        element: <ConfirmPage />,
       },
       {
         path: "packet/:id",
@@ -103,31 +99,21 @@ export const router = createBrowserRouter([
       },
       { path: "login", element: <LoginPage /> },
       { path: "signup", element: <SignupPage /> },
-      {
-        path: "admin/login",
-        element: (
-          <StagePlaceholder
-            title="Admin Sign In"
-            description="Restricted portal for NyayaVoice administrators."
-          />
-        ),
-      },
+      { path: "admin/login", element: <AdminLoginPage /> },
       {
         path: "admin",
         element: (
-          <StagePlaceholder
-            title="Admin Dashboard"
-            description="Monitor citizen RTI filings and agent evaluation runs."
-          />
+          <AdminRoute>
+            <AdminDashboardPage />
+          </AdminRoute>
         ),
       },
       {
         path: "admin/users/:userId",
         element: (
-          <StagePlaceholder
-            title="Admin User Detail"
-            description="Inspect per-user RTI applications and agent performance."
-          />
+          <AdminRoute>
+            <AdminUserDetailPage />
+          </AdminRoute>
         ),
       },
     ],

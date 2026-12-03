@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 
+from app.api.admin import router as admin_router
 from app.api.pios import router as pios_router
 from app.api.rtis import router as rtis_router
 from app.auth.router import router as auth_router
@@ -26,6 +27,7 @@ app.add_middleware(
 )
 
 app.include_router(auth_router)
+app.include_router(admin_router)
 app.include_router(rtis_router)
 app.include_router(pios_router)
 app.include_router(voice_ws_router)

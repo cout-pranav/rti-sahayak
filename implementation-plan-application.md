@@ -53,18 +53,18 @@ docker/         { backend.Dockerfile, frontend.Dockerfile } + docker-compose.yml
 - [x] **A4.6 — Tests (`tests/components/test_auth_and_shell.py`)**: `pytest-playwright` + `axe-playwright-python` mobile layout, auth form states, and WCAG checks.
 
 ## Phase 5 — Live Voice Capture & Confirm UI *(Completes MVP 1–2)*
-- [ ] **A5.1** Build Web Audio `AudioWorklet` (`src/lib/audio/`) for 16 kHz PCM capture + buffered PCM playback with tap-to-interrupt barge-in.
-- [ ] **A5.2** Build `useVoiceSession` hook managing WS state (`IDLE | CONNECTING | LISTENING | AI_SPEAKING | RECONNECTING | ERROR`), transcript feed, and TanStack Query cache sync.
-- [ ] **A5.3** Build `/capture`: large mic orb + waveform, language selector pill (`hi`/`en` → `mr` → 7 langs), collapsible live **Extracted Facts Card** showing captured & missing slots.
-- [ ] **A5.4** Build `/confirm/:id`: numbered Section 6(1) draft, green/amber **Legal Linter Badges**, **"Listen in My Language"** read-back + **"Speak a Change"** revision controls, manual edit fallback, and explicit **"Approve & Continue"** button.
-- [ ] **A5.5 — Tests (`tests/components/test_voice_ui.py`, `tests/e2e/test_voice_flow.py`)**: `pytest-playwright` with `--use-fake-device-for-media-stream` + mock WS verifying Capture → Follow-Up → Draft → Read-Back → Edit → Approve.
+- [x] **A5.1** Build Web Audio `AudioWorklet` (`src/lib/audio/`) for 16 kHz PCM capture + buffered PCM playback with tap-to-interrupt barge-in.
+- [x] **A5.2** Build `useVoiceSession` hook managing WS state (`IDLE | CONNECTING | LISTENING | AI_SPEAKING | RECONNECTING | ERROR`), transcript feed, and TanStack Query cache sync.
+- [x] **A5.3** Build `/capture`: large mic orb + waveform, language selector pill (`hi`/`en` → `mr` → 7 langs), collapsible live **Extracted Facts Card** showing captured & missing slots.
+- [x] **A5.4** Build `/confirm/:id`: numbered Section 6(1) draft, green/amber **Legal Linter Badges**, **"Listen in My Language"** read-back + **"Speak a Change"** revision controls, manual edit fallback, and explicit **"Approve & Continue"** button.
+- [x] **A5.5 — Tests (`tests/components/test_voice_ui.py`, `tests/e2e/test_voice_flow.py`)**: `pytest-playwright` with `--use-fake-device-for-media-stream` + mock WS verifying Capture → Follow-Up → Draft → Read-Back → Edit → Approve.
 
 ## Phase 5B — Admin Portal & Per-User Agent Performance Dashboard *(Completes MVP 2 Observability)*
-- [ ] **A5.6** Verify `seeds/seed_admin.py` CLI + `ADMIN_EMAIL` / `ADMIN_PASSWORD` in `.env.example` (never hardcoded) & `POST /api/admin/auth/login` + `require_admin`.
-- [ ] **A5.7** Implement `api/admin.py` (all protected by `Depends(require_admin)`): `GET /api/admin/overview` (total/active users, requests over time, stage drop-off funnel, avg latency, tokens/est. cost, lint pass rate, PIO verified rate), `GET /api/admin/users` (paginated user list with request count, avg eval score, lint rate, est. cost), and `GET /api/admin/users/{user_id}` (user sessions + per-agent `agent_eval_runs` breakdown; PII/transcripts masked by default, optional unmasked debug payload strictly gated by `settings.DEBUG and debug=true`).
-- [ ] **A5.8** Build separate `/admin/login` page and `AdminRoute` guard (`user?.role === 'admin'`).
-- [ ] **A5.9** Build `/admin` dashboard (KPI cards, stage drop-off, searchable users table) and `/admin/users/:userId` user detail page (RTI list + per-agent eval performance table + dev-only debug toggle hidden in prod).
-- [ ] **A5.10 — Tests (`tests/backend/test_admin.py`, `tests/e2e/test_admin_dashboard.py`)**: Test `seed_admin.py` idempotency, citizen `403` on `/api/admin/*` and rejection at `/api/admin/auth/login`, PII masking by default + debug flag rejected when `DEBUG=false`, and Playwright E2E admin login → dashboard → user detail per-agent eval inspection.
+- [x] **A5.6** Verify `seeds/seed_admin.py` CLI + `ADMIN_EMAIL` / `ADMIN_PASSWORD` in `.env.example` (never hardcoded) & `POST /api/admin/auth/login` + `require_admin`.
+- [x] **A5.7** Implement `api/admin.py` (all protected by `Depends(require_admin)`): `GET /api/admin/overview` (total/active users, requests over time, stage drop-off funnel, avg latency, tokens/est. cost, lint pass rate, PIO verified rate), `GET /api/admin/users` (paginated user list with request count, avg eval score, lint rate, est. cost), and `GET /api/admin/users/{user_id}` (user sessions + per-agent `agent_eval_runs` breakdown; PII/transcripts masked by default, optional unmasked debug payload strictly gated by `settings.DEBUG and debug=true`).
+- [x] **A5.8** Build separate `/admin/login` page and `AdminRoute` guard (`user?.role === 'admin'`).
+- [x] **A5.9** Build `/admin` dashboard (KPI cards, stage drop-off, searchable users table) and `/admin/users/:userId` user detail page (RTI list + per-agent eval performance table + dev-only debug toggle hidden in prod).
+- [x] **A5.10 — Tests (`tests/backend/test_admin.py`, `tests/e2e/test_admin_dashboard.py`)**: Test `seed_admin.py` idempotency, citizen `403` on `/api/admin/*` and rejection at `/api/admin/auth/login`, PII masking by default + debug flag rejected when `DEBUG=false`, and Playwright E2E admin login → dashboard → user detail per-agent eval inspection.
 
 ## Phase 6 — PIO Routing UI & Print-Ready PDF Packet *(Completes MVP 3)*
 - [ ] **A6.1** Build `services/pdf_packet.py` (`WeasyPrint` + Jinja2 + Noto Indic fonts): Page 1 official Section 6(1) RTI letter; Page 2 Speed Post envelope & ₹10/BPL dispatch checklist.

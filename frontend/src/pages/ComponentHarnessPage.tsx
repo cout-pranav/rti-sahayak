@@ -7,6 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
+import { AdminDashboardPage } from "@/pages/admin/AdminDashboardPage";
+import { AdminUserDetailPage } from "@/pages/admin/AdminUserDetailPage";
+import { CapturePage } from "@/pages/CapturePage";
+import { ConfirmPage } from "@/pages/ConfirmPage";
 import { LoginPage } from "@/pages/LoginPage";
 import { SignupPage } from "@/pages/SignupPage";
 
@@ -63,6 +67,29 @@ export function ComponentHarnessPage() {
       break;
     case "signup-page":
       content = <SignupPage />;
+      break;
+    case "capture-page":
+      content = (
+        <CapturePage
+          rtiId="fixture-rti-1"
+          initialFacts={[
+            { key: "department", label: "Public Authority / Dept", value: "PWD Maharashtra" },
+            { key: "subject", label: "Information Requested", value: "Road repair tender copies" },
+            { key: "time_period", label: "Time Period", value: null },
+            { key: "location", label: "District / State", value: "Pune, Maharashtra" },
+            { key: "bpl_eligible", label: "BPL Fee Exemption (Sec 7(5))", value: null },
+          ]}
+        />
+      );
+      break;
+    case "confirm-page":
+      content = <ConfirmPage rtiId="fixture-rti-1" />;
+      break;
+    case "admin-dashboard":
+      content = <AdminDashboardPage />;
+      break;
+    case "admin-user-detail":
+      content = <AdminUserDetailPage />;
       break;
     case "ui-primitives":
       content = <UiPrimitivesFixture />;
