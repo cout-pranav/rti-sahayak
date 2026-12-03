@@ -15,12 +15,14 @@ from app.agents.config import AgentSettings, get_agent_settings
 from app.agents.prompts.loader import load_persona
 from app.agents.schemas.rti_state import (
     ComplianceReport,
+    GrievanceFacts,
     LanguageCode,
     PIORoutingResult,
     RTIDraft,
     RTISessionState,
     SessionStage,
 )
+from app.agents.specialists.fact_extractor import run_fact_extractor
 
 APP_NAME = "rti_sahayak"
 ORCHESTRATOR_NAME = "rti_orchestrator"
@@ -302,12 +304,48 @@ def _write_tool_state(
     return updated
 
 
+def merge_grievance_facts(
+    existing: GrievanceFacts,
+    incoming: GrievanceFacts,
+) -> GrievanceFacts:
+    """Safely merge incoming facts into existing ones without overwriting with None/empty."""
+    merged_data = existing.model_dump()
+    for field_name in (
+        "applicant_name",
+        "applicant_address",
+        "bpl_status",
+        "department_or_office",
+        "office_location",
+        "district_state",
+        "application_date",
+        "acknowledgment_number",
+        "grievance_summary",
+        "subject_category",
+    ):
+        val = getattr(incoming, field_name)
+        if val is None:
+            continue
+        if isinstance(val, str) and not val.strip():
+            continue
+        merged_data[field_name] = val
+
+    merged_data["is_life_or_liberty"] = (
+        existing.is_life_or_liberty or incoming.is_life_or_liberty
+    )
+    merged_details = dict(existing.additional_details)
+    for k, v in incoming.additional_details.items():
+        if v is not None and str(v).strip():
+            merged_details[k] = v
+    merged_data["additional_details"] = merged_details
+    return GrievanceFacts.model_validate(merged_data)
+
+
 async def extract_and_update_facts(
     utterance: str,
     language: str | None = None,
     tool_context: ToolContext | None = None,
 ) -> dict[str, Any]:
-    """Stub specialist tool: extract stated grievance facts without fabricating missing slots.
+    """Extract stated grievance facts via `fact_extractor_agent` and merge non-destructively.
 
     Args:
         utterance: Raw citizen speech transcript for this turn.
@@ -321,28 +359,30 @@ async def extract_and_update_facts(
         except ValueError:
             pass
 
-    clean_utterance = utterance.strip()
-    updated_facts = current.facts.model_copy(
-        update={
-            "grievance_summary": clean_utterance or current.facts.grievance_summary,
-        }
+    extraction = await run_fact_extractor(
+        utterance=utterance,
+        existing_facts=current.facts,
+        language=resolved_lang,
     )
+    merged_facts = merge_grievance_facts(current.facts, extraction.facts)
+
     updated = current.model_copy(
         update={
             "language": resolved_lang,
-            "facts": updated_facts,
+            "facts": merged_facts,
         }
     )
     _write_tool_state(tool_context, current, updated)
 
     return {
-        "status": "stub",
+        "status": "ok",
         "tool": "extract_and_update_facts",
         "stage": updated.stage.value,
         "language": updated.language.value,
         "facts": updated.facts.model_dump(mode="json"),
-        "follow_up_questions": [],
-        "is_ready_for_drafting": bool(updated.facts.grievance_summary),
+        "follow_up_questions": list(extraction.follow_up_plan.questions),
+        "missing_slots": list(extraction.follow_up_plan.missing_slots),
+        "is_ready_for_drafting": extraction.is_ready_for_drafting,
     }
 
 

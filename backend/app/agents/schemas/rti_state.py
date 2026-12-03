@@ -49,6 +49,25 @@ class GrievanceFacts(BaseModel):
     additional_details: dict[str, str] = Field(default_factory=dict)
 
 
+class FollowUpPlan(BaseModel):
+    """Bounded follow-up questions (<=3) for missing high-value intake slots."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    questions: list[str] = Field(default_factory=list, max_length=3)
+    missing_slots: list[str] = Field(default_factory=list)
+
+
+class FactExtractionResult(BaseModel):
+    """Structured output contract for `fact_extractor_agent`."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    facts: GrievanceFacts = Field(default_factory=GrievanceFacts)
+    follow_up_plan: FollowUpPlan = Field(default_factory=FollowUpPlan)
+    is_ready_for_drafting: bool = False
+
+
 class PIORoutingResult(BaseModel):
     """Public Information Officer routing output with explicit confidence flag."""
 

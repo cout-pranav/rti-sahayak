@@ -13,6 +13,7 @@ from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
 from google.genai import types
 from pydantic import Field
+from pydantic_ai.models.test import TestModel
 
 from app.agents.evals.conftest import ADKEvalHelper
 from app.agents.orchestrator import (
@@ -22,6 +23,14 @@ from app.agents.orchestrator import (
     create_orchestrator_agent,
 )
 from app.agents.schemas.rti_state import LanguageCode, SessionStage
+from app.agents.specialists.fact_extractor import fact_extractor_agent
+
+
+@pytest.fixture(autouse=True)
+def _mock_fact_extractor_for_orchestrator() -> Any:
+    """Keep orchestrator evals 100% offline by overriding fact_extractor_agent with TestModel."""
+    with fact_extractor_agent.override(model=TestModel()):
+        yield
 
 
 class ScriptedMockLlm(BaseLlm):

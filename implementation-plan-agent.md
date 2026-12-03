@@ -28,11 +28,11 @@
 - [x] **T1.6 — Per-Agent Telemetry & Online Eval Recorder (`orchestrator/telemetry.py`)**: Hook ADK Runner & Pydantic AI specialist calls to persist PII-safe per-user/per-RTI metrics (`agent_name`, `stage`, `language`, `latency_ms`, `input_tokens`, `output_tokens`, `est_cost_usd`, `lint_passed`, `pio_confidence`, `eval_score`, `status`) into `agent_eval_runs` (feeding the MVP 2 Admin Dashboard and Phase 10 Cloud Trace), plus unit tests verifying zero raw PII is stored in telemetry rows.
 
 ## Phase 2 — Agent 1: Fact Extractor & Slot-Filler (`fact_extractor_agent` · Pydantic AI) *(MVP 1–2)*
-- [ ] **T2.1 — Persona (`fact_extractor_persona.md`)**: Meticulous intake clerk parsing colloquial/code-mixed speech; extracts only stated facts; plans ≤3 concise, polite follow-ups for missing high-value slots (`application_date`, `acknowledgment_number`, `office_location`, `district_state`, `applicant_name`, `bpl_status`). **Hard rule**: unmentioned fields MUST be `null`.
-- [ ] **T2.2** Define `FactExtractionResult` (`GrievanceFacts` + `FollowUpPlan` with `max_length=3` + `is_ready_for_drafting`).
-- [ ] **T2.3** Implement Pydantic AI agent on Gemini Flash (`specialists/fact_extractor.py`).
-- [ ] **T2.4** Wire `extract_and_update_facts` ADK tool with safe non-destructive state merge.
-- [ ] **T2.5 — Evals (`test_fact_extractor_eval.py`)**: `TestModel` schema/merge/max-3 checks + golden evals (Hinglish pension without receipt # → `acknowledgment_number is None`; Marathi land mutation with receipt # → ready; noisy rambling → zero invented dates).
+- [x] **T2.1 — Persona (`fact_extractor_persona.md`)**: Meticulous intake clerk parsing colloquial/code-mixed speech; extracts only stated facts; plans ≤3 concise, polite follow-ups for missing high-value slots (`application_date`, `acknowledgment_number`, `office_location`, `district_state`, `applicant_name`, `bpl_status`). **Hard rule**: unmentioned fields MUST be `null`.
+- [x] **T2.2** Define `FactExtractionResult` (`GrievanceFacts` + `FollowUpPlan` with `max_length=3` + `is_ready_for_drafting`).
+- [x] **T2.3** Implement Pydantic AI agent on Gemini Flash (`specialists/fact_extractor.py`).
+- [x] **T2.4** Wire `extract_and_update_facts` ADK tool with safe non-destructive state merge.
+- [x] **T2.5 — Evals (`test_fact_extractor_eval.py`)**: `TestModel` schema/merge/max-3 checks + golden evals (Hinglish pension without receipt # → `acknowledgment_number is None`; Marathi land mutation with receipt # → ready; noisy rambling → zero invented dates).
 
 ## Phase 3 — Agent 2: RTI Section 6(1) Drafter (`rti_drafter_agent` · Pydantic AI) *(Completes MVP 1)*
 - [ ] **T3.1 — Persona (`rti_drafter_persona.md`)**: Seasoned RTI Act, 2005 drafter converting *"why"* grievances into 3–6 crisp Section 2(f) record requests (daily progress report, movement register, officer names/designations, SLA, objection memo) in English or official state language; <500 words; explicit `[Placeholder]` for `null` facts; fee/BPL clause included.
