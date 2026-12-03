@@ -21,7 +21,7 @@
 
 ## Phase 1 — Root Orchestrator (`rti_orchestrator` · Google ADK + Gemini Live) *(Core Spine)*
 - [x] **T1.1 — Persona (`orchestrator_persona.md`)**: Calm, empathetic *RTI Sahayak* speaking citizen's language; zero legalese; manages `Capture → Route → Draft → Confirm → File & Track`; always delegates structured work to specialist tools; discloses AI assistant role; never skips confirmation or fabricates facts.
-- [ ] **T1.2** Implement root ADK `Agent` + `SessionService` storing typed `RTISessionState` (`orchestrator/agent.py`).
+- [x] **T1.2** Implement root ADK `Agent` + `SessionService` storing typed `RTISessionState` (`orchestrator/agent.py`).
 - [ ] **T1.3** Implement ADK `Runner` + `LiveRequestQueue` for 16 kHz PCM Gemini Live WebSocket streaming with idle timeout & clean teardown (`orchestrator/live_runner.py`).
 - [ ] **T1.4** Register stub tool interfaces for specialist agents so orchestrator routing is testable in isolation.
 - [ ] **T1.5 — Evals (`test_orchestrator_eval.py`)**: Verify valid stage transitions, refusal to skip confirmation, out-of-scope deflection, language persistence (`hi`/`mr`/Hinglish), and ADK tool-trajectory order.
