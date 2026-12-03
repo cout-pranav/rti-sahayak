@@ -22,6 +22,8 @@ class Settings(BaseSettings):
     gemini_flash_model: str = "gemini-3.5-flash"
     gemini_live_model: str = "gemini-3.8-live"
     gcs_bucket_name: str = ""
+    database_url: str = "sqlite+aiosqlite:///./rti_sahayak.db"
+    database_auth_token: str | None = None
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
     @property

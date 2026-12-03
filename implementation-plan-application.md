@@ -22,13 +22,13 @@ docker/         { backend.Dockerfile, frontend.Dockerfile } + docker-compose.yml
 - [x] **A0.5** Configure Vite dev proxy (`/api`, `/ws` → `:8000`) + `docker-compose.yml` for same-origin dev cookies.
 
 ## Phase 1 — Database, Migrations & Curated PIO FTS5 *(SQLite / Turso libSQL)*
-- [ ] **A1.1** Build async SQLAlchemy 2.0 engine (`core/db.py`) switching via `DATABASE_URL` between local `sqlite+aiosqlite` (WAL + FK pragmas) and **Turso `libSQL`**.
-- [ ] **A1.2** Define `users` (`id`, `email`, `phone`, `password_hash`, `role` `'citizen' | 'admin'` default `'citizen'`, `full_name`, `preferred_language`, `default_address`, `bpl_card_holder`) and `sessions` (`id`, `token_hash` SHA-256 unique, `user_id`, `expires_at`, `revoked_at`, `user_agent`).
-- [ ] **A1.3** Define `rti_applications` (`id`, `user_id` nullable, `guest_token_hash`, `status`, `spoken_language`, `output_language`, `facts_json`, `draft_json`, `compliance_json`, `pio_json`, `pio_confidence`, `fee_type`, `payment_status`, `filing_mode`, `registration_or_tracking_no`, `filed_at`, `statutory_due_at`, `is_life_or_liberty`), `rti_milestones`, `attachments` (`PACKET_PDF | BPL_PROOF | PIO_REPLY | APPEAL_PDF`), and `agent_eval_runs` (`id`, `rti_id`, `user_id`, `agent_name`, `stage`, `language`, `latency_ms`, `input_tokens`, `output_tokens`, `est_cost_usd`, `lint_passed`, `pio_confidence`, `eval_score`, `status`, `error_code`, `created_at`).
-- [ ] **A1.4** Define `pio_directory` + SQLite **FTS5** virtual table (`pio_fts`) with sync triggers (including FAA columns for MVP 5).
-- [ ] **A1.5** Init async Alembic and create `001_initial_schema`.
-- [ ] **A1.6** Write idempotent `seeds/seed_pios.py` (top Central Ministries + key State departments across the 7 language regions) and `seeds/seed_admin.py` (idempotent admin seeder reading `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env`, Argon2id hash, `role='admin'`).
-- [ ] **A1.7 — Tests (`tests/backend/test_db_and_fts.py`)**: Migration smoke on in-memory SQLite, FK cascades, and FTS5 ranking checks.
+- [x] **A1.1** Build async SQLAlchemy 2.0 engine (`core/db.py`) switching via `DATABASE_URL` between local `sqlite+aiosqlite` (WAL + FK pragmas) and **Turso `libSQL`**.
+- [x] **A1.2** Define `users` (`id`, `email`, `phone`, `password_hash`, `role` `'citizen' | 'admin'` default `'citizen'`, `full_name`, `preferred_language`, `default_address`, `bpl_card_holder`) and `sessions` (`id`, `token_hash` SHA-256 unique, `user_id`, `expires_at`, `revoked_at`, `user_agent`).
+- [x] **A1.3** Define `rti_applications` (`id`, `user_id` nullable, `guest_token_hash`, `status`, `spoken_language`, `output_language`, `facts_json`, `draft_json`, `compliance_json`, `pio_json`, `pio_confidence`, `fee_type`, `payment_status`, `filing_mode`, `registration_or_tracking_no`, `filed_at`, `statutory_due_at`, `is_life_or_liberty`), `rti_milestones`, `attachments` (`PACKET_PDF | BPL_PROOF | PIO_REPLY | APPEAL_PDF`), and `agent_eval_runs` (`id`, `rti_id`, `user_id`, `agent_name`, `stage`, `language`, `latency_ms`, `input_tokens`, `output_tokens`, `est_cost_usd`, `lint_passed`, `pio_confidence`, `eval_score`, `status`, `error_code`, `created_at`).
+- [x] **A1.4** Define `pio_directory` + SQLite **FTS5** virtual table (`pio_fts`) with sync triggers (including FAA columns for MVP 5).
+- [x] **A1.5** Init async Alembic and create `001_initial_schema`.
+- [x] **A1.6** Write idempotent `seeds/seed_pios.py` (top Central Ministries + key State departments across the 7 language regions) and `seeds/seed_admin.py` (idempotent admin seeder reading `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env`, Argon2id hash, `role='admin'`).
+- [x] **A1.7 — Tests (`tests/backend/test_db_and_fts.py`)**: Migration smoke on in-memory SQLite, FK cascades, and FTS5 ranking checks.
 
 ## Phase 2 — Native FastAPI Cookie DB-Session Auth *(Replaces `better-auth`)*
 - [ ] **A2.1** Build `core/security.py`: `pwdlib[argon2]` hashing, `secrets.token_urlsafe(32)` + SHA-256 hashing, `rti_session` cookie helper (`HttpOnly`, `Secure`, `SameSite=Lax`).
